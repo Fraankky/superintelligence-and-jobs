@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="An interactive group presentation about AI superintelligence, human control and the future of work.">
-  <meta name="theme-color" content="#10130f">
+  <meta name="theme-color" content="#202820">
   <title>Superintelligence &amp; the Future of Human Jobs</title>
   <link rel="preload" href="assets/cover.webp" as="image">
-  <link rel="stylesheet" href="deck.css?v=2.1">
-  <script src="deck.js?v=2" defer></script>
+  <link rel="stylesheet" href="deck.css?v=3">
+  <script src="deck.js?v=3" defer></script>
 </head>
 <body>
   <header class="toolbar">
@@ -22,7 +22,7 @@
 
   <main id="deck">
     <div id="board">
-    <div id="board-routes" aria-hidden="true"></div>
+    <canvas id="board-routes" aria-hidden="true"></canvas>
     <section class="slide cover" id="intro" data-title="Opening" aria-labelledby="title-intro">
       <div class="slide-inner cover-inner">
         <p class="kicker">Group final project</p>
@@ -52,7 +52,7 @@
       </div>
     </section>
 
-    <section class="slide" id="capabilities" data-title="Narrow AI, AGI and ASI" aria-labelledby="title-capabilities" hidden>
+    <section class="slide" id="capabilities" data-title="Narrow AI, AGI and ASI" data-map-title="AI capabilities" aria-labelledby="title-capabilities" hidden>
       <div class="slide-inner">
         <p class="kicker">Capability</p>
         <h2 id="title-capabilities" tabindex="-1">Three ways to describe AI.</h2>
@@ -112,7 +112,7 @@
       </div>
     </section>
 
-    <section class="slide" id="race" data-title="Power and the AI race" aria-labelledby="title-race" hidden>
+    <section class="slide" id="race" data-title="Power and the AI race" data-map-title="The AI race" aria-labelledby="title-race" hidden>
       <div class="slide-inner">
         <p class="kicker">Risks 02–03 · Power &amp; competition</p>
         <h2 id="title-race" tabindex="-1">Why is it so hard to slow down?</h2>
@@ -139,7 +139,7 @@
       </div>
     </section>
 
-    <section class="slide paper" id="work" data-title="The future of human jobs" aria-labelledby="title-work" hidden>
+    <section class="slide paper" id="work" data-title="The future of human jobs" data-map-title="Future of work" aria-labelledby="title-work" hidden>
       <div class="slide-inner">
         <p class="kicker">The future of work</p>
         <h2 id="title-work" tabindex="-1">Why automate AI research first?</h2>
@@ -187,7 +187,7 @@
       </div>
     </section>
 
-    <section class="slide paper" id="response" data-title="What we can do" aria-labelledby="title-response" hidden>
+    <section class="slide paper" id="response" data-title="What we can do" data-map-title="Responses" aria-labelledby="title-response" hidden>
       <div class="slide-inner">
         <p class="kicker">Response</p>
         <h2 id="title-response" tabindex="-1">What can we do now?</h2>
@@ -212,7 +212,7 @@
       </div>
     </section>
 
-    <section class="slide paper" id="references" data-title="References and Q&amp;A" aria-labelledby="title-references" hidden>
+    <section class="slide paper" id="references" data-title="References and Q&amp;A" data-map-title="Sources &amp; Q&amp;A" aria-labelledby="title-references" hidden>
       <div class="slide-inner">
         <p class="kicker">References &amp; discussion</p>
         <h2 id="title-references" tabindex="-1">Questions?</h2>
@@ -228,8 +228,12 @@
         </ul>
       </div>
     </section>
-    <nav id="board-topics" aria-label="Whiteboard topics" hidden></nav>
+    <nav id="board-topics" aria-label="Whiteboard topics" inert></nav>
     </div>
+    <ul id="board-key" aria-label="Ribbon colors" hidden>
+      <li>Control &amp; competition</li>
+      <li>Work</li>
+    </ul>
   </main>
 
   <footer class="navigation" aria-label="Slide controls">

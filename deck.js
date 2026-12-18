@@ -6,6 +6,7 @@ const slides = Array.from(board.querySelectorAll(":scope > .slide"));
 const routes = document.querySelector("#board-routes");
 const topics = document.querySelector("#board-topics");
 const boardToggle = document.querySelector("#board-toggle");
+const boardKey = document.querySelector("#board-key");
 const previous = document.querySelector("#previous");
 const next = document.querySelector("#next");
 const counter = document.querySelector("#slide-counter");
@@ -21,6 +22,22 @@ let boardOpen = false;
 let cameraFlight;
 let layout;
 
+const desktopPositions = [
+  [0.09, 0.09], [1.23, 0.32], [2.42, 0], [3.59, 0.48], [3.41, 1.77],
+  [2.16, 1.25], [2.33, 2.62], [1.12, 2.37], [0, 1.47], [0.02, 2.85],
+];
+const mobilePositions = [
+  [0.01, 0.12], [1.12, 0.32], [2.34, 0.01], [2.33, 1.31], [2.38, 2.66],
+  [1.12, 1.48], [1.12, 2.82], [0, 1.62], [0, 2.97], [0.46, 4.08],
+];
+const ribbonColors = { context: "#817054", risk: "#9c493e", work: "#347261" };
+const ribbons = [
+  [0, 1, "context", -0.12], [1, 2, "context", -0.12],
+  [2, 3, "risk", -0.19], [3, 4, "risk", 0.13], [2, 5, "work", 0.15],
+  [4, 6, "risk", -0.13], [5, 6, "work", 0.15],
+  [6, 7, "context", -0.18], [7, 8, "context", 0.08], [8, 9, "context", -0.1],
+];
+
 const slideLinks = slides.map((slide, index) => {
   const link = document.createElement("a");
   const number = document.createElement("span");
@@ -34,15 +51,61 @@ const slideLinks = slides.map((slide, index) => {
 
 const topicButtons = slides.map((slide, index) => {
   const button = document.createElement("button");
+  const head = document.createElement("span");
+  const label = document.createElement("span");
   const number = document.createElement("span");
+  head.className = "pin-head";
+  head.setAttribute("aria-hidden", "true");
+  label.className = "pin-label";
   number.textContent = formatNumber(index + 1);
   number.setAttribute("aria-hidden", "true");
   button.type = "button";
-  button.append(number, slide.dataset.title);
+  button.dataset.ribbon = index === 5 ? "work" : [3, 4].includes(index) ? "risk" : "context";
+  label.append(number, slide.dataset.mapTitle || slide.dataset.title);
+  button.append(head, label);
   button.addEventListener("click", () => showSlide(index));
   topics.append(button);
   return button;
 });
+
+function drawRibbons(pins, width, height, mapScale) {
+  const padding = Math.ceil(Math.max(width, height) * .05);
+  const paintWidth = width + padding * 2;
+  const paintHeight = height + padding * 2;
+  const pixelScale = Math.min(1.4, 3450 / paintWidth, 2600 / paintHeight);
+  routes.width = Math.ceil(paintWidth * pixelScale);
+  routes.height = Math.ceil(paintHeight * pixelScale);
+  routes.style.width = paintWidth + "px";
+  routes.style.height = paintHeight + "px";
+  routes.style.left = -padding + "px";
+  routes.style.top = -padding + "px";
+  const ink = routes.getContext("2d");
+  ink.scale(pixelScale, pixelScale);
+  ink.translate(padding, padding);
+  ink.lineCap = "round";
+
+  for (const [from, to, color, bend] of ribbons) {
+    const a = pins[from];
+    const b = pins[to];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const bowX = -dy * bend;
+    const bowY = dx * bend;
+    ink.beginPath();
+    ink.moveTo(a.x, a.y);
+    ink.bezierCurveTo(
+      a.x + dx * .24 + bowX, a.y + dy * .24 + bowY,
+      b.x - dx * .25 + bowX, b.y - dy * .25 + bowY,
+      b.x, b.y,
+    );
+    ink.strokeStyle = ribbonColors[color];
+    ink.lineWidth = 1.9 / mapScale;
+    ink.stroke();
+    ink.strokeStyle = "#ffffff45";
+    ink.lineWidth = .56 / mapScale;
+    ink.stroke();
+  }
+}
 
 function layoutBoard() {
   const width = deck.clientWidth;
@@ -52,59 +115,53 @@ function layoutBoard() {
   const compact = width <= 680;
   const slideWidth = Math.floor(width * (compact ? 0.92 : 0.79));
   const slideHeight = Math.floor(height * (compact ? 0.97 : 0.91));
-  const columns = compact ? 3 : 4;
-  const gap = Math.max(18, width * 0.018);
-  const rise = height * (compact ? 0.045 : 0.12);
-  const positions = slides.map((slide, index) => {
-    const row = Math.floor(index / columns);
-    const offset = index % columns;
-    const column = row % 2 ? columns - offset - 1 : offset;
-    return {
-      x: column * (slideWidth + gap),
-      y: row * (slideHeight + gap + rise) + column % 2 * rise,
-    };
-  });
+  const positions = (compact ? mobilePositions : desktopPositions).map(([x, y]) => ({
+    x: Math.round(x * slideWidth),
+    y: Math.round(y * slideHeight),
+  }));
+  const pins = positions.map(({ x, y }) => ({ x: x + slideWidth * .018, y: y + slideHeight * .12 }));
   const boardWidth = Math.max(...positions.map((position) => position.x)) + slideWidth;
   const boardHeight = Math.max(...positions.map((position) => position.y)) + slideHeight;
-  const overviewScale = Math.min((width - 32) / boardWidth, (height - 32) / boardHeight);
+  const labelWidth = compact ? Math.min(80, width * .205) : Math.min(180, width * .14);
+  const left = Math.min(...pins.map(({ x }) => x));
+  const right = Math.max(...pins.map(({ x }) => x));
+  const top = Math.min(...pins.map(({ y }) => y));
+  const bottom = Math.max(...pins.map(({ y }) => y));
+  const overviewScale = Math.min(
+    (width - labelWidth - (compact ? 54 : 114)) / (right - left),
+    (height - (compact ? 122 : 130)) / (bottom - top),
+  );
+  const mapCenter = {
+    x: (left + right) / 2 + labelWidth / (2 * overviewScale),
+    y: (top + bottom) / 2 + 7 / overviewScale,
+  };
   const focusScale = compact ? 1.01 : 1.055;
-  layout = { width, height, slideWidth, slideHeight, positions, boardWidth, boardHeight, overviewScale, focusScale };
+  layout = { width, height, slideWidth, slideHeight, positions, mapCenter, overviewScale, focusScale };
 
   board.style.setProperty("--card-width", slideWidth + "px");
   board.style.setProperty("--card-height", slideHeight + "px");
   board.style.setProperty("--world-width", boardWidth + "px");
   board.style.setProperty("--world-height", boardHeight + "px");
-  board.style.setProperty("--map-text", (compact ? 12 : 15) / overviewScale + "px");
-  board.style.setProperty("--map-number", 11 / overviewScale + "px");
-  board.style.setProperty("--map-pad", (compact ? 5 : 10) / overviewScale + "px");
-  routes.replaceChildren();
+  board.style.setProperty("--pin-scale", 1 / overviewScale);
+  const visibleLabel = compact ? Math.min(labelWidth, (right - left) * overviewScale / 2 - 18) : labelWidth;
+  board.style.setProperty("--map-label", visibleLabel + "px");
 
   positions.forEach((position, index) => {
-    for (const element of [slides[index], topicButtons[index]]) {
-      element.style.setProperty("--card-x", position.x + "px");
-      element.style.setProperty("--card-y", position.y + "px");
-    }
-    if (index === 0) return;
-    const previous = positions[index - 1];
-    const dx = position.x - previous.x;
-    const dy = position.y - previous.y;
-    const line = document.createElement("span");
-    line.className = "board-link";
-    line.style.left = previous.x + slideWidth / 2 + "px";
-    line.style.top = previous.y + slideHeight / 2 + "px";
-    line.style.width = Math.hypot(dx, dy) + "px";
-    line.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
-    routes.append(line);
+    slides[index].style.setProperty("--card-x", position.x + "px");
+    slides[index].style.setProperty("--card-y", position.y + "px");
+    topicButtons[index].style.setProperty("--pin-x", pins[index].x + "px");
+    topicButtons[index].style.setProperty("--pin-y", pins[index].y + "px");
   });
+  drawRibbons(pins, boardWidth, boardHeight, overviewScale);
 
   if (activeSlide !== -1) placeCamera({ animate: false });
 }
 
 function placeCamera({ animate = true, travel = false } = {}) {
-  const { width, height, slideWidth, slideHeight, positions, boardWidth, boardHeight, overviewScale, focusScale } = layout;
+  const { width, height, slideWidth, slideHeight, positions, mapCenter, overviewScale, focusScale } = layout;
   const position = positions[activeSlide];
   const view = boardOpen
-    ? { x: boardWidth / 2, y: boardHeight / 2, scale: overviewScale }
+    ? { ...mapCenter, scale: overviewScale }
     : { x: position.x + slideWidth / 2, y: position.y + slideHeight / 2, scale: focusScale };
   const transform = ({ x, y, scale }) =>
     "translate3d(" + (width / 2 - x * scale) + "px," + (height / 2 - y * scale) + "px,0) scale(" + scale + ")";
@@ -138,7 +195,8 @@ function placeCamera({ animate = true, travel = false } = {}) {
 function updateBoardState() {
   deck.classList.toggle("map-open", boardOpen);
   boardToggle.setAttribute("aria-pressed", String(boardOpen));
-  topics.hidden = !boardOpen;
+  topics.inert = !boardOpen;
+  boardKey.hidden = !boardOpen;
   slides.forEach((slide, index) => {
     const current = index === activeSlide;
     const interactive = current && !boardOpen;

@@ -7,13 +7,14 @@
   <meta name="theme-color" content="#202820">
   <title>Superintelligence &amp; the Future of Human Jobs</title>
   <link rel="preload" href="assets/cover.webp" as="image">
-  <link rel="stylesheet" href="deck.css?v=4">
-  <script src="deck.js?v=4" defer></script>
+  <link rel="stylesheet" href="deck.css?v=5">
+  <script src="deck.js?v=5" defer></script>
 </head>
 <body>
   <header class="toolbar">
     <a class="brand" href="#intro"><span class="brand-mark" aria-hidden="true"></span> Superintelligence</a>
     <div class="toolbar-actions">
+      <a class="tool pdf-link" href="superintelligence-and-jobs.pdf" download>↓ PDF</a>
       <button type="button" class="tool" id="board-toggle" aria-pressed="false" aria-controls="board" hidden><span aria-hidden="true">◇</span> Board</button>
       <button type="button" class="tool" id="overview-open" aria-haspopup="dialog"><span aria-hidden="true">▦</span> Slides</button>
       <button type="button" class="tool" id="fullscreen"><span aria-hidden="true">⛶</span> <span id="fullscreen-label">Fullscreen</span></button>
@@ -22,7 +23,6 @@
 
   <main id="deck">
     <div id="board">
-    <canvas id="board-routes" aria-hidden="true"></canvas>
     <section class="slide cover" id="intro" data-title="Opening" aria-labelledby="title-intro">
       <div class="slide-inner cover-inner">
         <p class="kicker">Group final project</p>
@@ -230,11 +230,6 @@
     </section>
     <nav id="board-topics" aria-label="Whiteboard topics" inert></nav>
     </div>
-    <ul id="board-key" aria-label="Ribbon colors" hidden>
-      <li>Presentation flow</li>
-      <li>Control &amp; competition</li>
-      <li>Work</li>
-    </ul>
   </main>
 
   <footer class="navigation" aria-label="Slide controls">

@@ -3,10 +3,8 @@
 const deck = document.querySelector("#deck");
 const board = document.querySelector("#board");
 const slides = Array.from(board.querySelectorAll(":scope > .slide"));
-const routes = document.querySelector("#board-routes");
 const topics = document.querySelector("#board-topics");
 const boardToggle = document.querySelector("#board-toggle");
-const boardKey = document.querySelector("#board-key");
 const previous = document.querySelector("#previous");
 const next = document.querySelector("#next");
 const counter = document.querySelector("#slide-counter");
@@ -31,13 +29,6 @@ const mobilePositions = [
   [0, 0], [1.15, 0], [2.3, 0],
   [2.3, 1.13], [2.3, 2.26], [1.05, 1.13],
   [1.15, 3.39], [0, 3.39], [0, 4.52], [1.15, 4.52],
-];
-const ribbonColors = { context: "#817054", risk: "#9c493e", work: "#347261" };
-const ribbons = [
-  [0, 1, "context"], [1, 2, "context"],
-  [2, 3, "risk"], [3, 4, "risk"], [2, 5, "work"],
-  [4, 6, "risk"], [5, 6, "work"],
-  [6, 7, "context"], [7, 8, "context"], [8, 9, "context"],
 ];
 
 const slideLinks = slides.map((slide, index) => {
@@ -69,48 +60,6 @@ const topicButtons = slides.map((slide, index) => {
   topics.append(button);
   return button;
 });
-
-function drawRibbons(pins, width, height, mapScale) {
-  const padding = Math.ceil(Math.max(width, height) * .05);
-  const paintWidth = width + padding * 2;
-  const paintHeight = height + padding * 2;
-  const pixelScale = Math.min(1.4, 3450 / paintWidth, 2600 / paintHeight);
-  routes.width = Math.ceil(paintWidth * pixelScale);
-  routes.height = Math.ceil(paintHeight * pixelScale);
-  routes.style.width = paintWidth + "px";
-  routes.style.height = paintHeight + "px";
-  routes.style.left = -padding + "px";
-  routes.style.top = -padding + "px";
-  const ink = routes.getContext("2d");
-  ink.scale(pixelScale, pixelScale);
-  ink.translate(padding, padding);
-  ink.lineCap = "round";
-
-  for (const [from, to, color] of ribbons) {
-    const a = pins[from];
-    const b = pins[to];
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const length = Math.hypot(dx, dy);
-    const ux = dx / length;
-    const uy = dy / length;
-    const start = { x: a.x + ux * 10 / mapScale, y: a.y + uy * 10 / mapScale };
-    const end = { x: b.x - ux * 13 / mapScale, y: b.y - uy * 13 / mapScale };
-    ink.beginPath();
-    ink.moveTo(start.x, start.y);
-    ink.lineTo(end.x, end.y);
-    ink.strokeStyle = ribbonColors[color];
-    ink.lineWidth = 1.7 / mapScale;
-    ink.stroke();
-    const wing = 5.5 / mapScale;
-    ink.beginPath();
-    ink.moveTo(end.x, end.y);
-    ink.lineTo(end.x - ux * wing - uy * wing * .65, end.y - uy * wing + ux * wing * .65);
-    ink.moveTo(end.x, end.y);
-    ink.lineTo(end.x - ux * wing + uy * wing * .65, end.y - uy * wing - ux * wing * .65);
-    ink.stroke();
-  }
-}
 
 function layoutBoard() {
   const width = deck.clientWidth;
@@ -157,7 +106,6 @@ function layoutBoard() {
     topicButtons[index].style.setProperty("--pin-x", pins[index].x + "px");
     topicButtons[index].style.setProperty("--pin-y", pins[index].y + "px");
   });
-  drawRibbons(pins, boardWidth, boardHeight, overviewScale);
 
   if (activeSlide !== -1) placeCamera({ animate: false });
 }
@@ -201,7 +149,6 @@ function updateBoardState() {
   deck.classList.toggle("map-open", boardOpen);
   boardToggle.setAttribute("aria-pressed", String(boardOpen));
   topics.inert = !boardOpen;
-  boardKey.hidden = !boardOpen;
   slides.forEach((slide, index) => {
     const current = index === activeSlide;
     const interactive = current && !boardOpen;

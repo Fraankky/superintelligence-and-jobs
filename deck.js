@@ -1,6 +1,11 @@
 "use strict";
 
-const slides = Array.from(document.querySelectorAll("#deck > .slide"));
+const deck = document.querySelector("#deck");
+const board = document.querySelector("#board");
+const slides = Array.from(board.querySelectorAll(":scope > .slide"));
+const routes = document.querySelector("#board-routes");
+const topics = document.querySelector("#board-topics");
+const boardToggle = document.querySelector("#board-toggle");
 const previous = document.querySelector("#previous");
 const next = document.querySelector("#next");
 const counter = document.querySelector("#slide-counter");
@@ -9,8 +14,12 @@ const overview = document.querySelector("#overview");
 const overviewButton = document.querySelector("#overview-open");
 const fullscreen = document.querySelector("#fullscreen");
 const fullscreenLabel = document.querySelector("#fullscreen-label");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const formatNumber = (number) => String(number).padStart(2, "0");
 let activeSlide = -1;
+let boardOpen = false;
+let cameraFlight;
+let layout;
 
 const slideLinks = slides.map((slide, index) => {
   const link = document.createElement("a");
@@ -23,19 +32,138 @@ const slideLinks = slides.map((slide, index) => {
   return link;
 });
 
-function showSlide(index, { updateUrl = true, focus = true } = {}) {
-  if (index < 0 || index >= slides.length || index === activeSlide) return;
-  const oldSlide = slides[activeSlide];
-  if (oldSlide) {
-    oldSlide.hidden = true;
-    oldSlide.classList.remove("animate");
-    if (oldSlide.id === "work") stopSequence();
+const topicButtons = slides.map((slide, index) => {
+  const button = document.createElement("button");
+  const number = document.createElement("span");
+  number.textContent = formatNumber(index + 1);
+  number.setAttribute("aria-hidden", "true");
+  button.type = "button";
+  button.append(number, slide.dataset.title);
+  button.addEventListener("click", () => showSlide(index));
+  topics.append(button);
+  return button;
+});
+
+function layoutBoard() {
+  const width = deck.clientWidth;
+  const height = deck.clientHeight;
+  if (layout?.width === width && layout.height === height) return;
+
+  const compact = width <= 680;
+  const slideWidth = Math.floor(width * (compact ? 0.92 : 0.79));
+  const slideHeight = Math.floor(height * (compact ? 0.97 : 0.91));
+  const columns = compact ? 3 : 4;
+  const gap = Math.max(18, width * 0.018);
+  const rise = height * (compact ? 0.045 : 0.12);
+  const positions = slides.map((slide, index) => {
+    const row = Math.floor(index / columns);
+    const offset = index % columns;
+    const column = row % 2 ? columns - offset - 1 : offset;
+    return {
+      x: column * (slideWidth + gap),
+      y: row * (slideHeight + gap + rise) + column % 2 * rise,
+    };
+  });
+  const boardWidth = Math.max(...positions.map((position) => position.x)) + slideWidth;
+  const boardHeight = Math.max(...positions.map((position) => position.y)) + slideHeight;
+  const overviewScale = Math.min((width - 32) / boardWidth, (height - 32) / boardHeight);
+  const focusScale = compact ? 1.01 : 1.055;
+  layout = { width, height, slideWidth, slideHeight, positions, boardWidth, boardHeight, overviewScale, focusScale };
+
+  board.style.setProperty("--card-width", slideWidth + "px");
+  board.style.setProperty("--card-height", slideHeight + "px");
+  board.style.setProperty("--world-width", boardWidth + "px");
+  board.style.setProperty("--world-height", boardHeight + "px");
+  board.style.setProperty("--map-text", (compact ? 12 : 15) / overviewScale + "px");
+  board.style.setProperty("--map-number", 11 / overviewScale + "px");
+  board.style.setProperty("--map-pad", (compact ? 5 : 10) / overviewScale + "px");
+  routes.replaceChildren();
+
+  positions.forEach((position, index) => {
+    for (const element of [slides[index], topicButtons[index]]) {
+      element.style.setProperty("--card-x", position.x + "px");
+      element.style.setProperty("--card-y", position.y + "px");
+    }
+    if (index === 0) return;
+    const previous = positions[index - 1];
+    const dx = position.x - previous.x;
+    const dy = position.y - previous.y;
+    const line = document.createElement("span");
+    line.className = "board-link";
+    line.style.left = previous.x + slideWidth / 2 + "px";
+    line.style.top = previous.y + slideHeight / 2 + "px";
+    line.style.width = Math.hypot(dx, dy) + "px";
+    line.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+    routes.append(line);
+  });
+
+  if (activeSlide !== -1) placeCamera({ animate: false });
+}
+
+function placeCamera({ animate = true, travel = false } = {}) {
+  const { width, height, slideWidth, slideHeight, positions, boardWidth, boardHeight, overviewScale, focusScale } = layout;
+  const position = positions[activeSlide];
+  const view = boardOpen
+    ? { x: boardWidth / 2, y: boardHeight / 2, scale: overviewScale }
+    : { x: position.x + slideWidth / 2, y: position.y + slideHeight / 2, scale: focusScale };
+  const transform = ({ x, y, scale }) =>
+    "translate3d(" + (width / 2 - x * scale) + "px," + (height / 2 - y * scale) + "px,0) scale(" + scale + ")";
+  const source = new DOMMatrixReadOnly(getComputedStyle(board).transform);
+  const start = {
+    x: (width / 2 - source.e) / source.a,
+    y: (height / 2 - source.f) / source.a,
+    scale: source.a,
+  };
+  cameraFlight?.cancel();
+  board.style.transform = transform(view);
+  if (!animate || reducedMotion.matches) return;
+
+  const distance = Math.hypot((start.x - view.x) / width, (start.y - view.y) / height);
+  const frames = [{ transform: transform(start) }];
+  if (travel) {
+    const midpoint = {
+      x: (start.x + view.x) / 2,
+      y: (start.y + view.y) / 2,
+      scale: Math.min(start.scale, view.scale, Math.max(0.43, 0.95 - distance * 0.2)),
+    };
+    frames.push({ transform: transform(midpoint), offset: 0.52 });
   }
+  frames.push({ transform: transform(view) });
+  cameraFlight = board.animate(frames, {
+    duration: travel ? Math.min(1000, 630 + distance * 100) : 700,
+    easing: "cubic-bezier(0.45, 0, 0.2, 1)",
+  });
+}
+
+function updateBoardState() {
+  deck.classList.toggle("map-open", boardOpen);
+  boardToggle.setAttribute("aria-pressed", String(boardOpen));
+  topics.hidden = !boardOpen;
+  slides.forEach((slide, index) => {
+    const current = index === activeSlide;
+    const interactive = current && !boardOpen;
+    slide.classList.toggle("is-current", current);
+    slide.inert = !interactive;
+    if (interactive) slide.removeAttribute("aria-hidden");
+    else slide.setAttribute("aria-hidden", "true");
+    if (current) topicButtons[index].setAttribute("aria-current", "step");
+    else topicButtons[index].removeAttribute("aria-current");
+  });
+}
+
+function showSlide(index, { updateUrl = true, focus = true } = {}) {
+  if (index < 0 || index >= slides.length || (index === activeSlide && !boardOpen)) return;
+  const initial = activeSlide === -1;
+  const travel = !initial && !boardOpen;
+  const changed = index !== activeSlide;
+  if (changed && slides[activeSlide]?.id === "work") stopSequence();
 
   activeSlide = index;
+  boardOpen = false;
   const slide = slides[index];
-  slide.hidden = false;
-  slide.classList.add("animate");
+  updateBoardState();
+  placeCamera({ animate: !initial, travel });
+  if (changed) slide.scrollTop = 0;
   previous.disabled = index === 0;
   next.disabled = index === slides.length - 1;
   counter.textContent = formatNumber(index + 1) + " / " + formatNumber(slides.length);
@@ -46,9 +174,17 @@ function showSlide(index, { updateUrl = true, focus = true } = {}) {
     else link.removeAttribute("aria-current");
   });
 
-  if (updateUrl) history.pushState(null, "", "#" + slide.id);
-  window.scrollTo(0, 0);
+  if (updateUrl && changed) history.pushState(null, "", "#" + slide.id);
   if (focus) slide.querySelector("[tabindex='-1']").focus({ preventScroll: true });
+}
+
+function toggleBoard() {
+  boardOpen = !boardOpen;
+  if (boardOpen) stopSequence();
+  updateBoardState();
+  placeCamera();
+  if (boardOpen) topicButtons[activeSlide].focus({ preventScroll: true });
+  else boardToggle.focus({ preventScroll: true });
 }
 
 function showFromHash(focus) {
@@ -59,6 +195,7 @@ function showFromHash(focus) {
 
 previous.addEventListener("click", () => showSlide(activeSlide - 1));
 next.addEventListener("click", () => showSlide(activeSlide + 1));
+boardToggle.addEventListener("click", toggleBoard);
 window.addEventListener("hashchange", () => showFromHash(true));
 
 document.addEventListener("click", (event) => {
@@ -105,6 +242,10 @@ document.addEventListener("keydown", (event) => {
   if (overview.open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.target.closest("input, select, textarea, [contenteditable]")) return;
   const key = event.key.toLowerCase();
+  if (key === "escape" && boardOpen) {
+    toggleBoard();
+    return;
+  }
   if (key === "f" && !fullscreen.hidden && !fullscreen.disabled) {
     event.preventDefault();
     void toggleFullscreen();
@@ -126,9 +267,8 @@ document.addEventListener("keydown", (event) => {
 });
 
 let swipeStart;
-const deck = document.querySelector("#deck");
 deck.addEventListener("touchstart", (event) => {
-  if (event.touches.length !== 1 || event.target.closest("button, a")) {
+  if (boardOpen || event.touches.length !== 1 || event.target.closest("button, a")) {
     swipeStart = null;
     return;
   }
@@ -237,4 +377,10 @@ labButtons.forEach((button) => {
   });
 });
 
+deck.classList.add("board-ready");
+boardToggle.hidden = false;
+slides.forEach((slide) => { slide.hidden = false; });
+layoutBoard();
 showFromHash(false);
+new ResizeObserver(layoutBoard).observe(deck);
+reducedMotion.addEventListener("change", () => placeCamera({ animate: false }));

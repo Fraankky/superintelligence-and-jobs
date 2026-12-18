@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="An interactive group presentation about AI superintelligence, human control and the future of work.">
+  <meta name="theme-color" content="#10130f">
+  <title>Superintelligence &amp; the Future of Human Jobs</title>
+  <link rel="preload" href="assets/cover.webp" as="image">
+  <link rel="stylesheet" href="deck.css">
+  <script src="deck.js" defer></script>
+</head>
+<body>
+  <header class="toolbar">
+    <a class="brand" href="#intro"><span class="brand-mark" aria-hidden="true"></span> Superintelligence</a>
+    <div class="toolbar-actions">
+      <button type="button" class="tool" id="overview-open" aria-haspopup="dialog"><span aria-hidden="true">▦</span> Slides</button>
+      <button type="button" class="tool" id="fullscreen"><span aria-hidden="true">⛶</span> <span id="fullscreen-label">Fullscreen</span></button>
+    </div>
+  </header>
+
+  <main id="deck">
+    <section class="slide cover" id="intro" data-title="Opening" aria-labelledby="title-intro">
+      <div class="slide-inner cover-inner">
+        <p class="kicker reveal">Group final project</p>
+        <h1 class="reveal" id="title-intro" tabindex="-1"><span>The existential threat of</span> <em>superintelligence</em> <span>&amp; the future of human jobs</span></h1>
+        <p class="cover-context reveal">Inspired by Daniel Kokotajlo’s interview on <i>The Diary of a CEO</i>, <i>AI 2027</i> and <i>AI 2040: Plan A</i>.</p>
+        <p class="byline reveal">Ilal <span>·</span> Athar <span>·</span> Faris <span>·</span> Fakhri</p>
+        <a class="primary reveal" href="#why-now">Start presentation <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="slide paper" id="why-now" data-title="Why now" aria-labelledby="title-why" hidden>
+      <div class="slide-inner">
+        <p class="kicker reveal">Why now</p>
+        <h2 id="title-why" class="reveal" tabindex="-1">When AI starts acting.</h2>
+        <div class="intro-grid reveal">
+          <div class="equity">
+            <p class="amount">~$2M</p>
+            <p>Daniel Kokotajlo says he risked this much in vested OpenAI equity by refusing to sign a departure agreement with a non-disparagement clause. He later said he kept the equity.</p>
+            <a class="citation" href="https://www.cognitiverevolution.ai/agi-lab-transparency-requirements-whistleblower-protections-with-dean-w-ball-daniel-kokotajlo/" target="_blank" rel="noopener">Kokotajlo on his departure ↗</a>
+          </div>
+          <div class="timeline">
+            <div><time>2022–24</time><strong>Chatbots go mainstream</strong><p>People use prompts to draft, summarize and answer questions.</p></div>
+            <div><time>2025–26</time><strong>Coding agents take on workflows</strong><p>Agents attempt multi-step tasks such as editing and testing code.</p></div>
+          </div>
+        </div>
+        <p class="question-strip reveal">If AI outperforms top experts before the end of the decade, what should be ready by then?</p>
+      </div>
+    </section>
+
+    <section class="slide" id="capabilities" data-title="Narrow AI, AGI and ASI" aria-labelledby="title-capabilities" hidden>
+      <div class="slide-inner">
+        <p class="kicker reveal">Capability</p>
+        <h2 id="title-capabilities" class="reveal" tabindex="-1">Three ways to describe AI.</h2>
+        <div class="switcher reveal" data-switcher aria-label="Compare AI capabilities">
+          <div class="choice-row" role="group" aria-label="AI capability">
+            <button type="button" aria-pressed="true" data-choice="narrow" aria-controls="cap-narrow">Narrow AI</button>
+            <button type="button" aria-pressed="false" data-choice="agi" aria-controls="cap-agi">AGI</button>
+            <button type="button" aria-pressed="false" data-choice="asi" aria-controls="cap-asi">ASI</button>
+          </div>
+          <div class="limit-display" id="cap-narrow" data-panel="narrow">
+            <div><p class="micro">Specialization</p><h3>One kind of task.</h3><p>A spam filter classifies email. Its training does not make it a general-purpose problem solver.</p></div>
+            <div class="domain-grid" aria-label="One illustrative domain covered">
+              <span class="covered">Classification</span><span>Software</span><span>Science</span><span>Strategy</span>
+            </div>
+          </div>
+          <div class="limit-display" id="cap-agi" data-panel="agi" hidden>
+            <div><p class="micro">General capability</p><h3>Adapt across domains.</h3><p>AGI is a loosely defined milestone for broad, roughly human-level adaptability across many tasks.</p></div>
+            <div class="domain-grid" aria-label="Four illustrative domains covered">
+              <span class="covered">Classification</span><span class="covered">Software</span><span class="covered">Science</span><span class="covered">Strategy</span>
+            </div>
+          </div>
+          <div class="limit-display asi" id="cap-asi" data-panel="asi" hidden>
+            <div><p class="micro">Superintelligence</p><h3>Surpass the best experts.</h3><p>ASI would exceed top human performance across many cognitive domains. If connected to capable robots, its reach could extend into physical work.</p></div>
+            <div class="domain-grid" aria-label="Illustrative domains beyond expert performance">
+              <span class="covered">Classification <b>↑</b></span><span class="covered">Software <b>↑</b></span><span class="covered">Science <b>↑</b></span><span class="covered">Strategy <b>↑</b></span>
+            </div>
+          </div>
+        </div>
+        <p class="footline reveal">Domain tiles illustrate breadth. Speed and cost matter for adoption, and robotics adds separate engineering constraints.</p>
+      </div>
+    </section>
+
+    <section class="slide paper" id="control" data-title="Loss of control" aria-labelledby="title-control" hidden>
+      <div class="slide-inner">
+        <p class="kicker reveal">Risk 01 · Alignment</p>
+        <h2 id="title-control" class="reveal" tabindex="-1">Would it follow our intent?</h2>
+        <div class="split reveal">
+          <dl class="definition-list">
+            <div><dt>Black box</dt><dd>Training shapes model behavior across learned parameters, making decisions difficult to trace.</dd></div>
+            <div><dt>Alignment</dt><dd>A system can score well on the metric we give it while missing the outcome we actually want.</dd></div>
+            <div><dt>Instrumental convergence</dt><dd>For some goals, keeping resources or avoiding shutdown could help an advanced agent continue pursuing them. Apparent compliance can also hide a mismatch.</dd></div>
+          </dl>
+          <div class="simulation" id="alignment-demo">
+            <p class="micro">Toy example · Support tickets</p>
+            <div class="choice-row compact" role="group" aria-label="Choose the rewarded metric">
+              <button type="button" data-metric="closed" aria-pressed="true">Tickets closed</button>
+              <button type="button" data-metric="resolved" aria-pressed="false">Issues resolved</button>
+            </div>
+            <div class="meters" aria-live="polite">
+              <div class="meter"><div><span>Tickets closed</span><strong id="closed-score">9/10</strong></div><span class="track" aria-hidden="true"><span id="closed-bar" style="--value:90%"></span></span></div>
+              <div class="meter"><div><span>Problems solved</span><strong id="resolved-score">3/10</strong></div><span class="track" aria-hidden="true"><span id="resolved-bar" style="--value:30%"></span></span></div>
+              <p class="simulation-copy" id="metric-explanation">Rewarding closures makes it attractive to close tickets before fixing the underlying problem.</p>
+            </div>
+            <p class="footline">Illustrative values.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="race" data-title="Power and the AI race" aria-labelledby="title-race" hidden>
+      <div class="slide-inner">
+        <p class="kicker reveal">Risks 02–03 · Power &amp; competition</p>
+        <h2 id="title-race" class="reveal" tabindex="-1">Why is it so hard to slow down?</h2>
+        <div class="split race-split reveal">
+          <div class="race-copy">
+            <h3>Few owners. Many copies.</h3>
+            <p>A few firms or states could deploy many copies of the same system and concentrate decision-making power.</p>
+            <h3>Competition rewards speed.</h3>
+            <p>Labs competing for advantage and states competing for strategic leadership each face pressure to move first.</p>
+          </div>
+          <div class="simulation dark-sim" id="race-demo">
+            <p class="micro">Try the prisoner’s dilemma</p>
+            <div class="players">
+              <fieldset><legend>Lab A</legend><div class="choice-row compact"><button type="button" data-lab="a" data-mode="race" aria-pressed="true">Race</button><button type="button" data-lab="a" data-mode="pause" aria-pressed="false">Pause</button></div></fieldset>
+              <fieldset><legend>Lab B</legend><div class="choice-row compact"><button type="button" data-lab="b" data-mode="race" aria-pressed="true">Race</button><button type="button" data-lab="b" data-mode="pause" aria-pressed="false">Pause</button></div></fieldset>
+            </div>
+            <div class="payoff" aria-live="polite">
+              <p><strong id="lab-a-score">1</strong><span>A</span><span class="payoff-divider" aria-hidden="true">/</span><strong id="lab-b-score">1</strong><span>B</span></p>
+              <p id="race-explanation">Both race. Neither gains a lead, and each has less time for safety checks.</p>
+            </div>
+            <p class="footline">Points represent hypothetical payoffs for the labs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide paper" id="work" data-title="The future of human jobs" aria-labelledby="title-work" hidden>
+      <div class="slide-inner">
+        <p class="kicker reveal">The future of work</p>
+        <h2 id="title-work" class="reveal" tabindex="-1">Why automate AI research first?</h2>
+        <div class="work-module reveal" data-switcher>
+          <div class="work-steps" role="group" aria-label="Explore the automation sequence">
+            <button type="button" data-choice="first" aria-pressed="true" aria-controls="work-first"><span>01</span> Coding &amp; research</button>
+            <button type="button" data-choice="loop" aria-pressed="false" aria-controls="work-loop"><span>02</span> Faster AI R&amp;D</button>
+            <button type="button" data-choice="jobs" aria-pressed="false" aria-controls="work-jobs"><span>03</span> Wider adoption</button>
+          </div>
+          <div class="work-detail" id="work-first" data-panel="first"><h3>Software can move first.</h3><p>Code and some AI research workflows happen entirely on computers, where agents can already attempt parts of the work.</p></div>
+          <div class="work-detail" id="work-loop" data-panel="loop" hidden><h3>Better tools could build better tools.</h3><p>If AI speeds up experiments and helps develop more capable models, each generation could accelerate the next. This is the proposed self-improvement feedback loop.</p></div>
+          <div class="work-detail" id="work-jobs" data-panel="jobs" hidden><h3>Pressure could spread across sectors.</h3><p>More capable tools could reshape cognitive work. In physical jobs, robot cost, reliability and deployment would influence the pace.</p></div>
+          <button type="button" class="secondary" id="play-sequence">▶ Play sequence</button>
+        </div>
+        <p class="question-strip reveal"><strong>Near-term concern.</strong> If entry-level tasks disappear, where will future experts get hands-on experience?</p>
+      </div>
+    </section>
+
+    <section class="slide" id="futures" data-title="Two possible futures" aria-labelledby="title-futures" hidden>
+      <div class="slide-inner">
+        <p class="kicker reveal">Scenarios</p>
+        <h2 id="title-futures" class="reveal" tabindex="-1">Two paths for advanced AI.</h2>
+        <div class="futures-module reveal" data-switcher>
+          <div class="choice-row" role="group" aria-label="Choose a scenario">
+            <button type="button" data-choice="race" aria-pressed="true" aria-controls="future-race">AI 2027 · Race ending</button>
+            <button type="button" data-choice="plan" aria-pressed="false" aria-controls="future-plan">AI 2040 · Plan A</button>
+          </div>
+          <div class="future-panel race-future" id="future-race" data-panel="race">
+            <div class="future-meta"><p class="micro">Scenario published in 2025</p><p class="future-year">2027</p><a class="citation" href="https://ai-2027.com/" target="_blank" rel="noopener">Read AI 2027 ↗</a></div>
+            <ol><li>Frontier labs race to automate AI research.</li><li>Competitive pressure undermines opportunities to slow down and verify safety.</li><li>The race ending explores loss of human control.</li></ol>
+          </div>
+          <div class="future-panel plan-future" id="future-plan" data-panel="plan" hidden>
+            <div class="future-meta"><p class="micro">Policy proposal published in 2026</p><p class="future-year">2040</p><a class="citation" href="https://ai-2040.com/" target="_blank" rel="noopener">Read Plan A ↗</a></div>
+            <ol><li>Major powers agree to delay superintelligence and verify compliance.</li><li>Public research and documented safety cases enable wider scrutiny.</li><li>A Citizen’s Dividend shares part of the economic gains.</li></ol>
+          </div>
+        </div>
+        <p class="footline reveal">AI 2027 also explores a slowdown ending. AI 2040 uses a scenario to test the authors’ policy proposal.</p>
+      </div>
+    </section>
+
+    <section class="slide paper" id="response" data-title="What we can do" aria-labelledby="title-response" hidden>
+      <div class="slide-inner">
+        <p class="kicker reveal">Response</p>
+        <h2 id="title-response" class="reveal" tabindex="-1">What can we do now?</h2>
+        <dl class="response-list reveal">
+          <div><dt>Government</dt><dd>Require independent safety audits and transparency. Coordinate across borders so that labs can slow down without losing ground to competitors.</dd></div>
+          <div><dt>AI researchers</dt><dd>Use mechanistic interpretability to investigate how models produce decisions. Prepare safety cases that explain the evidence for deploying a system.</dd></div>
+          <div><dt>Students &amp; workers</dt><dd>Learn to evaluate AI output. Practice designing systems, applying domain knowledge and making decisions you can explain and take responsibility for.</dd></div>
+        </dl>
+        <a class="citation reveal" href="https://www.anthropic.com/research/tracing-thoughts-language-model" target="_blank" rel="noopener">Example of interpretability research ↗</a>
+      </div>
+    </section>
+
+    <section class="slide conclusion" id="conclusion" data-title="Conclusion" aria-labelledby="title-conclusion" hidden>
+      <div class="slide-inner">
+        <p class="kicker reveal">Conclusion</p>
+        <h2 id="title-conclusion" class="reveal" tabindex="-1">Who gets to decide<br> <em>what AI does next?</em></h2>
+        <ol class="takeaways reveal">
+          <li><strong>Control</strong><span>Build systems people can understand, steer and stop.</span></li>
+          <li><strong>Power</strong><span>Decide who oversees advanced AI and who shares in its gains.</span></li>
+          <li><strong>Work</strong><span>Prepare new routes into skilled jobs before entry-level roles shrink.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="slide paper" id="references" data-title="References and Q&amp;A" aria-labelledby="title-references" hidden>
+      <div class="slide-inner">
+        <p class="kicker reveal">References &amp; discussion</p>
+        <h2 id="title-references" class="reveal" tabindex="-1">Questions?</h2>
+        <p class="discussion reveal">What evidence would convince you that an AI system is ready for broad autonomy?</p>
+        <ul class="references reveal">
+          <li><a href="https://www.youtube.com/watch?v=_g4l7YkDQwA" target="_blank" rel="noopener"><span>The Diary of a CEO · Daniel Kokotajlo interview <small>2026</small></span><span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://ai-2027.com/" target="_blank" rel="noopener"><span>Kokotajlo et al. · <i>AI 2027</i> <small>2025</small></span><span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://ai-2040.com/" target="_blank" rel="noopener"><span>AI Futures Project · <i>AI 2040: Plan A</i> <small>2026</small></span><span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://www.oup.com.au/books/general-interest/art-technology/9780198739838" target="_blank" rel="noopener"><span>Nick Bostrom · <i>Superintelligence</i> <small>2014</small></span><span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://steveomohundro.com/wp-content/uploads/2009/12/ai_drives_final.pdf" target="_blank" rel="noopener"><span>Steve Omohundro · <i>The Basic AI Drives</i> <small>2008</small></span><span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/" target="_blank" rel="noopener"><span>METR · <i>Measuring AI Ability to Complete Long Software Tasks</i> <small>2025</small></span><span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="navigation" aria-label="Slide controls">
+    <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
+    <p class="slide-counter" id="slide-counter" aria-live="polite">01 / 10</p>
+    <p class="shortcut">← → to navigate <span>·</span> F for fullscreen</p>
+    <div class="arrows">
+      <button type="button" id="previous" aria-label="Previous slide" disabled>←</button>
+      <button type="button" id="next" aria-label="Next slide">→</button>
+    </div>
+  </footer>
+
+  <dialog id="overview" aria-labelledby="overview-title">
+    <header><h2 id="overview-title">Slides</h2><button type="button" id="overview-close" aria-label="Close slide overview">×</button></header>
+    <nav id="slide-links" aria-label="Presentation slides"></nav>
+  </dialog>
+  <noscript><p class="noscript">Enable JavaScript to navigate the slides and use the simulations.</p></noscript>
+</body>
+</html>

@@ -576,6 +576,7 @@ h1, h2, h3 { font-weight: 780; }
   .board-ready .kicker { margin-bottom: 9px; }
   .board-ready .slide h2 { font-size: clamp(33px, 4.3vw, 56px); margin-bottom: 17px; }
   .board-ready .question-strip { margin-top: 16px; }
+  .board-ready .limit-display { padding-block: 30px; }
   .board-ready .work-detail { min-height: 123px; padding-block: 17px; }
 }
 @media (max-width: 680px) {

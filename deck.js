@@ -23,19 +23,21 @@ let cameraFlight;
 let layout;
 
 const desktopPositions = [
-  [0.09, 0.09], [1.23, 0.32], [2.42, 0], [3.59, 0.48], [3.41, 1.77],
-  [2.16, 1.25], [2.33, 2.62], [1.12, 2.37], [0, 1.47], [0.02, 2.85],
+  [0, 0], [1.15, 0], [2.3, 0],
+  [2.3, 1.13], [2.3, 2.26], [1.05, 1.13],
+  [1.15, 3.39], [0, 3.39], [0, 4.52], [1.15, 4.52],
 ];
 const mobilePositions = [
-  [0.01, 0.12], [1.12, 0.32], [2.34, 0.01], [2.33, 1.31], [2.38, 2.66],
-  [1.12, 1.48], [1.12, 2.82], [0, 1.62], [0, 2.97], [0.46, 4.08],
+  [0, 0], [1.15, 0], [2.3, 0],
+  [2.3, 1.13], [2.3, 2.26], [1.05, 1.13],
+  [1.15, 3.39], [0, 3.39], [0, 4.52], [1.15, 4.52],
 ];
 const ribbonColors = { context: "#817054", risk: "#9c493e", work: "#347261" };
 const ribbons = [
-  [0, 1, "context", -0.12], [1, 2, "context", -0.12],
-  [2, 3, "risk", -0.19], [3, 4, "risk", 0.13], [2, 5, "work", 0.15],
-  [4, 6, "risk", -0.13], [5, 6, "work", 0.15],
-  [6, 7, "context", -0.18], [7, 8, "context", 0.08], [8, 9, "context", -0.1],
+  [0, 1, "context"], [1, 2, "context"],
+  [2, 3, "risk"], [3, 4, "risk"], [2, 5, "work"],
+  [4, 6, "risk"], [5, 6, "work"],
+  [6, 7, "context"], [7, 8, "context"], [8, 9, "context"],
 ];
 
 const slideLinks = slides.map((slide, index) => {
@@ -84,25 +86,28 @@ function drawRibbons(pins, width, height, mapScale) {
   ink.translate(padding, padding);
   ink.lineCap = "round";
 
-  for (const [from, to, color, bend] of ribbons) {
+  for (const [from, to, color] of ribbons) {
     const a = pins[from];
     const b = pins[to];
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    const bowX = -dy * bend;
-    const bowY = dx * bend;
+    const length = Math.hypot(dx, dy);
+    const ux = dx / length;
+    const uy = dy / length;
+    const start = { x: a.x + ux * 10 / mapScale, y: a.y + uy * 10 / mapScale };
+    const end = { x: b.x - ux * 13 / mapScale, y: b.y - uy * 13 / mapScale };
     ink.beginPath();
-    ink.moveTo(a.x, a.y);
-    ink.bezierCurveTo(
-      a.x + dx * .24 + bowX, a.y + dy * .24 + bowY,
-      b.x - dx * .25 + bowX, b.y - dy * .25 + bowY,
-      b.x, b.y,
-    );
+    ink.moveTo(start.x, start.y);
+    ink.lineTo(end.x, end.y);
     ink.strokeStyle = ribbonColors[color];
-    ink.lineWidth = 1.9 / mapScale;
+    ink.lineWidth = 1.7 / mapScale;
     ink.stroke();
-    ink.strokeStyle = "#ffffff45";
-    ink.lineWidth = .56 / mapScale;
+    const wing = 5.5 / mapScale;
+    ink.beginPath();
+    ink.moveTo(end.x, end.y);
+    ink.lineTo(end.x - ux * wing - uy * wing * .65, end.y - uy * wing + ux * wing * .65);
+    ink.moveTo(end.x, end.y);
+    ink.lineTo(end.x - ux * wing + uy * wing * .65, end.y - uy * wing - ux * wing * .65);
     ink.stroke();
   }
 }
